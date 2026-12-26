@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {dailyCosts} from '../daily.js';
+const api=process.env.TRIPFIT_TEST_URL||'http://127.0.0.1:3001';
+const post=async(endpoint,body,status=200)=>{
+ const r=await fetch(api+'/api/'+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const data=await r.json();
+ assert.equal(r.status,status,data.error);
+ return data;
+};
+const route={origin:'18.51957,73.85535',destination:'18.94,72.83'};
+const body={...route,budget:20000,days:2,people:2,transport:'car',stay:'budget'};
+const plan=async(via,patch={})=>{
+ const [p]=await post('plans',{...body,...patch,via});
+ assert.ok(p.drive);
+ assert.equal(p.drive.via.length,via.length);
+ assert.equal(p.total,Object.values(p.costs).reduce((s,v)=>s+v,0));
+ assert.equal(p.total,p.itinerary.reduce((s,d)=>s+dailyCosts(p,d).total,0));
+ assert.equal(p.drive.minutes,p.drive.legs.reduce((s,v)=>s+v,0)+via.reduce((s,v)=>s+v.duration,0));
+ assert.equal(p.balance,p.budget-p.total);
+ assert.ok(Buffer.byteLength(JSON.stringify(p))<90000);
+ console.log(p.transport,p.km,p.drive.minutes,p.total,p.drive.via.map(v=>v.name));
+ return p;
+};
+const base=await plan([]);
+const data=await post('attractions',route);
+const options=data.places.sort((a,b)=>a.along-b.along).filter(p=>p.away>0.3);
+const stop=p=>({id:p.id,name:p.name,lat:p.lat,lon:p.lon,duration:60,fee:100});
+const a=stop(options[0]),b=stop(options.at(-1));
+const first=await plan([a]);
+assert.notDeepEqual(first.drive.line,base.drive.line);
+assert.ok(first.drive.minutes>base.drive.minutes);
+const second=await plan([b,a]);
+assert.deepEqual(second.drive.via.map(s=>s.id),[a.id,b.id]);
+assert.equal(second.itinerary[0].visits[0].name,a.name);
+assert.equal(second.itinerary[0].visits[1].name,b.name);
+const custom=await plan([{...a,duration:90,fee:150}]);
+assert.equal(custom.drive.minutes-first.drive.minutes,30);
+const feeOnly=await plan([{...a,fee:150}]);
+assert.equal(feeOnly.costs.Sightseeing-first.costs.Sightseeing,100);
+assert.equal(custom.itinerary[0].visits[0].duration,90);
+const low=await plan([b],{budget:1,transport:'cab'});
+assert.equal(low.costs.Sightseeing,200);
+assert.equal((await plan([])).total,base.total);
+for(const patch of [{via:[a,a]},{via:[a],transport:'bus'},{via:[{...a,lat:10}]},{via:[{...a,fee:-1}]}])await post('plans',{...body,...patch},400);
+console.log('Live waypoint checks passed');
+
