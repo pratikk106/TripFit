@@ -1,3 +1,4 @@
+import {apiFetch} from './client.js';
 import CityTour from './CityTour.jsx';
 import {elapsed} from './timing.js';
 import Sights from './Sights.jsx';
@@ -9,7 +10,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {Navigation,MapPin,ArrowRight,ArrowUpDown,SlidersHorizontal,Clock,Scale,Plus,Check,TrainFront,Bus,Car,Plane,Compass} from 'lucide-react';
 import './style.css';
-import {Account,useAccount} from './Account.jsx';
+import {Account,Login,useAccount} from './Account.jsx';
 
 const money=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
 
@@ -17,7 +18,7 @@ const modes={train:TrainFront,bus:Bus,car:Car,cab:Car,flight:Plane};
 const initial={origin:{name:'Delhi',state:'Delhi',lat:28.61,lon:77.21,id:'28.61,77.21'},destination:{name:'Jaipur',state:'Rajasthan',lat:26.912,lon:75.787,id:'26.912,75.787'},budget:15000,people:2,days:3,stay:'budget',transport:'train',category:''};
 
 async function searchCities(name, signal) {
- const response = await fetch('/api/cities?q=' + encodeURIComponent(name), {signal});
+ const response = await apiFetch('/api/cities?q=' + encodeURIComponent(name), {signal});
  const data = await response.json();
  if (!response.ok) throw Error(data.error || 'City search unavailable.');
  return data;
@@ -85,6 +86,12 @@ function planKey(p,body){
 
 export function App(){
  const account=useAccount();
+ if(account.user===undefined)return <main className="loginPage" role="status">Opening TripFit…</main>;
+ if(!account.user)return <Login account={account}/>;
+ return <Planner key={account.user.id} account={account}/>;
+}
+
+function Planner({account}){
  const [area,setArea]=useState('city'),[city,setCity]=useState(null);
 
  const [tour,setTour]=useState(null);
@@ -114,7 +121,7 @@ export function App(){
      via:via.map(({id,name,lat,lon,duration,fee})=>({id,name,lat,lon,duration,fee}))};
    setRouting(true);routeMessage('');
    try{
-     const response=await fetch('/api/plans',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+     const response=await apiFetch('/api/plans',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
      const rows=await response.json();
      if(!response.ok)throw Error(rows.error);
      if(token!==revision.current)return;
@@ -125,7 +132,7 @@ export function App(){
    }catch(err){if(token===revision.current)routeMessage(err.message||'Could not update route. Please retry.')}
    finally{if(token===revision.current)setRouting(false)}
  }
- useEffect(()=>{fetch('/api/states').then(r=>r.json()).then(data=>{if(Array.isArray(data))setRegions(data)}).catch(()=>alert('State list unavailable. Please reload.'))},[]);
+ useEffect(()=>{apiFetch('/api/states').then(r=>r.json()).then(data=>{if(Array.isArray(data))setRegions(data)}).catch(()=>alert('State list unavailable. Please reload.'))},[]);
  function clearResults(){setTour(null);revision.current++;setRouting(false);routeMessage('');setCity(null);show([]);markSearched(false);alert('')}
  function update(patch){
    if(explore||patch.origin||patch.destination||patch.transport)clearResults();
@@ -152,7 +159,7 @@ export function App(){
  const body={...f,state:explore?f.state||'':'',nearby:explore&&!!f.nearby,origin:(await resolve(f.origin)).id,destination:explore?'':(await resolve(f.destination)).id};
  if(!explore&&plans[0]?.drive?.via.length&&plans[0].originId===body.origin&&plans[0].destinationId===body.destination)
    body.via=plans[0].drive.via.map(({id,name,lat,lon,duration,fee})=>({id,name,lat,lon,duration,fee}));
- const res=await fetch('/api/plans',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const res=await apiFetch('/api/plans',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const rows=await res.json();if(!res.ok)throw Error(rows.error);
  const results=rows.map(p=>({...p,originId:body.origin,destinationId:body.destination||p.id,key:planKey(p,body)}));
  if(token!==revision.current)return;

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {dailyCosts} from '../daily.js';
 const api=process.env.TRIPFIT_TEST_URL||'http://127.0.0.1:3001';
 const post=async(endpoint,body,status=200)=>{
- const r=await fetch(api+'/api/'+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const r=await fetch(api+'/api/'+endpoint,{method:'POST',headers:{Authorization:'Bearer '+process.env.TRIPFIT_TEST_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(body)});
  const data=await r.json();
  assert.equal(r.status,status,data.error);
  return data;

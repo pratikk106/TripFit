@@ -115,3 +115,13 @@ dialog.library{width:min(700px,94vw)}
 .schedule em{color:var(--green);font-size:13px}
 .tourInputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0;font-size:13px;font-weight:600}
 .tourInputs label,.tourInputs input,.tourInputs select{min-width:0;width:100%}
+.loginPage{min-height:100dvh;display:grid;place-items:center;padding:24px 0}
+.loginPanel{display:grid;grid-template-columns:1fr 1fr;width:min(890px,100%);border-radius:24px;overflow:hidden;box-shadow:0 18px 60px #173d351a;background:white}
+.loginArt{background:linear-gradient(#133d35 25%,transparent 73%),url('./hills.svg') center bottom/auto 72% no-repeat,#133d35;color:white;padding:40px}
+.loginArt strong{font-size:26px;letter-spacing:-1px}
+.loginArt h2{margin-top:44px;font-size:42px;line-height:1.08;letter-spacing:-1.5px}
+.loginPanel form{border:0;box-shadow:none;padding:44px;gap:18px}
+.loginPanel h1{font-size:34px;letter-spacing:-1px}
+.loginPanel p{color:#516962;font-size:14px;font-weight:400}
+.loginPanel .authMessage{padding:10px;background:#fff3dc;border-radius:8px;color:#674416}
+@media(max-width:700px){.loginPanel{grid-template-columns:1fr;max-width:440px}.loginArt{padding:22px;height:145px;background-size:100% 100%,100% 85%}.loginArt h2{font-size:24px;margin-top:10px}.loginPanel form{padding:24px}}

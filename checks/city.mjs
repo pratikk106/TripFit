@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 const origin='18.51957,73.85535';
 async function post(path,data){
- const r=await fetch('http://localhost:3001/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({origin,...data})});
+ const r=await fetch('http://localhost:3001/api/'+path,{method:'POST',headers:{Authorization:'Bearer '+process.env.TRIPFIT_TEST_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({origin,...data})});
  const json=await r.json();assert.ok(r.ok,json.error);return json;
 }
 const {places}=await post('attractions',{});

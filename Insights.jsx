@@ -1,3 +1,4 @@
+import {apiFetch} from './client.js';
 import React,{useState,useEffect} from 'react';
 import {CloudSun,Sparkles} from 'lucide-react';
 
@@ -9,7 +10,7 @@ export default function Insights({p,expanded}){
    setLoading(kind);
    const update=kind==='tips'?setTips:setWeather;
    try{
-     const response=await fetch('/api/insights',{method:'POST',signal,headers:{'Content-Type':'application/json'},
+     const response=await apiFetch('/api/insights',{method:'POST',signal,headers:{'Content-Type':'application/json'},
        body:JSON.stringify({kind,destination:p.destinationId||p.id,days:p.itinerary.length,transport:p.transport})});
      update(await response.json());
    }catch{if(!signal?.aborted)update({error:'Connection failed. Please try again.'})}

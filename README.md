@@ -42,7 +42,7 @@ Search Pune to Alibaug for four travellers, two days, budget rooms, bus and ₹1
 
 The TripFit project in Mumbai is configured in supabase-config.js with a publishable key. Never put a service role key in this file. The SQL migration in supabase/migrations is already applied. Run it only for a new empty project. Express caches the eight original destination records with their attractions for one minute and uses the bundled catalogue if offline. The X-TripFit-Catalogue response header identifies the source. Additional featured trips and city search remain in india.js and the city library.
 
-Guests can plan without an account. Create an account through Sign in and confirm your email if prompted. Signed-in searches store the top result in History. Save trip keeps a separate snapshot. Use My trips to reopen or remove either entry. Postgres row-level security limits each user to their own entries. Set the Supabase Auth Site URL to your intended frontend before using confirmation links in a hosted deployment.
+Sign in to access the planner. The session lasts for the browser tab. Live API checks require a valid Supabase user access token in TRIPFIT_TEST_TOKEN. Create an account through Sign in and confirm your email if prompted. Signed-in searches store the top result in History. Save trip keeps a separate snapshot. Use My trips to reopen or remove either entry. Postgres row-level security limits each user to their own entries. Set the Supabase Auth Site URL to your intended frontend before using confirmation links in a hosted deployment.
 
 ## Weather and AI travel tips
 
@@ -54,4 +54,5 @@ Single plans load current OpenWeather conditions in Celsius. Explore cards load 
 ## City sights and roadside stops
 
 Explore defaults to City sights. Select a city to browse named attractions from Geoapify within its mapped boundary. Use State & nearby for regional plans. In Plan a route, Personal includes own car and cab. Public transport includes train, bus and flight. Own-car round-trip fuel is estimated at ₹8/km for every four people, excluding tolls. Personal routes request driving directions and show optional sights within 5 km of the road, excluding the immediate endpoints. Proximity is straight-line distance to the route, not driving distance to the attraction. Click Add to route through up to 12 stops. Visits default to 60 minutes and ₹100 per person. Edit either value to recalculate. The direct outbound route estimates the return leg. Run node checks/route.mjs with the server on port 3001 to test live routing. Results load in batches. Use Load more attractions if available. Coverage depends on Geoapify.
+
 

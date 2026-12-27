@@ -1,3 +1,4 @@
+import {apiFetch} from './client.js';
 import React,{useState,useRef,useEffect} from 'react';
 import Sights from './Sights.jsx';
 import TripDetails from './TripDetails.jsx';
@@ -17,7 +18,7 @@ export default function CityTour({city,account,MapView,initial}){
    if(!stops.length){setPlan(null);setBusy(false);return}
    setBusy(true);
    try{
-     const res=await fetch('/api/city-tour',{method:'POST',headers:{'Content-Type':'application/json'},
+     const res=await apiFetch('/api/city-tour',{method:'POST',headers:{'Content-Type':'application/json'},
        signal:controller.signal,body:JSON.stringify({...options,origin:city.id,
        via:stops.map(({id,name,lat,lon,duration,fee})=>({id,name,lat,lon,duration,fee}))})});
      const result=await res.json();

@@ -1,3 +1,4 @@
+import {apiFetch} from './client.js';
 import {elapsed,clock} from './timing.js';
 import React,{useState,useEffect} from 'react';
 
@@ -12,7 +13,7 @@ export default function Sights({from,to,MapView,plan,reroute,pending,routeError,
      let next=cursor;
      try{
        for(let i=0;i<10&&next!==null;i++){
-         const response=await fetch('/api/attractions',{method:'POST',headers:{'Content-Type':'application/json'},
+         const response=await apiFetch('/api/attractions',{method:'POST',headers:{'Content-Type':'application/json'},
            body:JSON.stringify({origin:from.id,destination:to?.id,cursor:next}),signal:control.signal});
          const data=await response.json();
          if(!response.ok)throw Error(data.error||'Unable to load sights.');
