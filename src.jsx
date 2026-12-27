@@ -1,3 +1,4 @@
+import CityTour from './CityTour.jsx';
 import {elapsed} from './timing.js';
 import Sights from './Sights.jsx';
 import Insights from './Insights.jsx';
@@ -45,7 +46,7 @@ function RouteMap({p}){
  const map=L.map(ref.current,{scrollWheelZoom:false,attributionControl:true});
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
  const points=[p.from,p.to].map(c=>[c.lat,c.lon]);
- if(!p.cityOnly)L.polyline(p.line||points,{color:'#12665c',weight:3,dashArray:p.line?null:'7 8'}).addTo(map);
+ if(!p.cityOnly||p.line)L.polyline(p.line||points,{color:'#12665c',weight:3,dashArray:p.line?null:'7 8'}).addTo(map);
  function pin(c,color,r,visible){
  const label=document.createElement('b');label.textContent=c.name;
  L.circleMarker([c.lat,c.lon],{radius:r,fillColor:color,fillOpacity:1,color:'white',weight:3}).addTo(map).bindTooltip(label,{permanent:visible,direction:'top',offset:[0,-9]});
@@ -55,7 +56,7 @@ function RouteMap({p}){
  markers.forEach(v=>pin(v,'#ed683b',5,false));
  (p.selected||[]).forEach((v,i)=>pin({...v,name:(i+1)+'. '+v.name},'#145748',9,true));
  const bounds=p.line||points.concat(markers.map(v=>[v.lat,v.lon]));
- const resize=()=>{map.invalidateSize();map.fitBounds(bounds,{padding:[55,52],maxZoom:11})};
+ const resize=()=>{map.invalidateSize();map.fitBounds(bounds,{padding:[55,52],maxZoom:p.cityOnly?15:11})};
  const observer=new ResizeObserver(resize);observer.observe(ref.current);resize();
  return ()=>{observer.disconnect();map.remove()};
  },[p]);
@@ -86,7 +87,14 @@ export function App(){
  const account=useAccount();
  const [area,setArea]=useState('city'),[city,setCity]=useState(null);
 
+ const [tour,setTour]=useState(null);
  function reopen(p){
+   setTour(null);
+   if(p.cityTour){
+     clearResults();setTour(p);setCity(p.from);setArea('city');mode(true);
+     set(prev=>({...prev,origin:p.from}));
+     requestAnimationFrame(()=>document.querySelector('.results').scrollIntoView());return;
+   }
    set({origin:{...p.from,id:p.originId||p.from.lat+','+p.from.lon},destination:{...p.to,id:p.destinationId||p.id},budget:p.budget,people:p.people,days:p.itinerary.length,stay:p.stay,transport:p.transport,category:''});
    revision.current++;setRouting(false);routeMessage('');setCity(null);mode(false);show([p]);alert('');
    requestAnimationFrame(()=>document.querySelector('.results').scrollIntoView());
@@ -118,7 +126,7 @@ export function App(){
    finally{if(token===revision.current)setRouting(false)}
  }
  useEffect(()=>{fetch('/api/states').then(r=>r.json()).then(data=>{if(Array.isArray(data))setRegions(data)}).catch(()=>alert('State list unavailable. Please reload.'))},[]);
- function clearResults(){revision.current++;setRouting(false);routeMessage('');setCity(null);show([]);markSearched(false);alert('')}
+ function clearResults(){setTour(null);revision.current++;setRouting(false);routeMessage('');setCity(null);show([]);markSearched(false);alert('')}
  function update(patch){
    if(explore||patch.origin||patch.destination||patch.transport)clearResults();
    set(prev=>({...prev,...patch}));
@@ -181,7 +189,7 @@ export function App(){
  <label>Accommodation<select value={f.stay} onChange={e=>update({stay:e.target.value})}><option value="budget">Budget stay</option><option value="standard">Standard stay</option></select></label></>}
  <button className="submit" disabled={busy}>{busy?'Planning…':cityMode?'Show attractions':'Find trips'} <ArrowRight/></button>{error&&<p role="alert" className="warn">{error}</p>}</form>
  <div className="results">
- {cityMode&&city&&<Sights key={city.id} from={city} MapView={RouteMap}/>}
+ {cityMode&&city&&<CityTour key={city.id+JSON.stringify(tour?.drive?.via)+tour?.total+tour?.start} initial={tour} city={city} account={account} MapView={RouteMap}/>}
  {!city&&!top&&!error&&<article role="status">{busy?'Finding trips…':searched?'No matching destinations found. Try a different destination type or state.':cityMode?'Select a city to see its attractions.':'Choose your preferences and select Find trips.'}</article>}{account.notice&&<p role="status">{account.notice}</p>}{top&&<>{!explore&&['car','cab'].includes(top.transport)?<Sights key={[top.originId,top.destinationId,top.transport].join('|')} plan={top} reroute={reroute} pending={routing||busy} routeError={routeError} from={{...top.from,id:top.originId||top.from.lat+','+top.from.lon}} to={{...top.to,id:top.destinationId||top.id}} MapView={RouteMap}/>:<div className="mapbox"><RouteMap p={top}/><small><MapPin/> {top.from.name} → {top.name} · Straight line preview</small></div>}
  <p className="note">{plans.length>1&&plans.length+' featured trips · '}Estimated fares and times only. Check transport availability before booking.</p></>}
  {plans.map(p=><Plan pending={routing} expanded={plans.length===1} bookmark={()=>account.record(p,true)} key={p.key} p={p} saved={saved.some(x=>x.key===p.key)} save={()=>toggle(p)} full={saved.length===2}/>)}</div></div>

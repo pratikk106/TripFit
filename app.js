@@ -1,3 +1,4 @@
+import {cityTour} from './city-tour.js';
 import {attractions,drivingRoute,nearest} from './attractions.js';
 import {insights} from './insights.js';
 import express from 'express';
@@ -36,6 +37,7 @@ app.use('/api', (req, res, next) => {
   next();
 });
 app.use(express.json({ limit: '24kb' }));
+app.post('/api/city-tour',cityTour);
 app.post('/api/attractions',attractions);
 app.post('/api/insights',insights);
 app.get('/api/destinations', async (_request, response) => {

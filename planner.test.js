@@ -68,3 +68,14 @@ test('daily totals reconcile across transport, group sizes and overnight trips',
   }
  }
 });
+
+test('selected stops reserve time and fees even on tight budgets',()=>{
+ const drive={legs:[40,60],returnMinutes:90,via:[{name:'Park',duration:60,fee:100}]};
+ const p=plan(0,{drive,transport:'car',budget:1});
+ assert.equal(p.drive.minutes,160);
+ assert.equal(p.itinerary[0].visits[0].start,460);
+ assert.equal(p.itinerary[0].visits[0].end,520);
+ assert.equal(p.costs.Sightseeing,400);
+ assert.ok(p.balance<0);
+ assert.equal(p.itinerary[1].returnAt,1170);
+});

@@ -6,6 +6,23 @@ const count = (n,label) => n+' '+label+(n===1?'':'s');
 
 import {dailyCosts} from './daily.js';
 export default function TripDetails({p,expanded=false}) {
+ if(p.cityTour)return <details className="schedule" open={expanded}>
+  <summary>City itinerary · {count(p.visitCount,'stop')}</summary>
+  <p>{money(p.total)} for {count(p.people,'traveller')} · {money(p.perPerson)} each</p>
+  <b>{money(Math.abs(p.balance))} {p.balance<0?'over budget':'remaining'}</b>
+  <dl>{Object.entries(p.costs).filter(([k])=>k!=='Accommodation').map(([k,v])=><div key={k}><dt>{k}</dt><dd>{money(v)}</dd></div>)}</dl>
+  <small>Estimated {p.transport==='car'?'fuel ₹8':'cab ₹13'}/km per four travellers · Meals ₹350 each · Parking and tolls excluded</small>
+  {!p.feasible&&<p className="warn">Return is after 9 pm. Start earlier or shorten the visits.</p>}
+  <section><b>{time(p.start)} · Leave {p.from.name} centre</b>
+   {p.itinerary[0].visits.map((v,i)=><p key={v.id}>
+    <small>{elapsed(v.transfer)} drive</small>
+    <b>{time(v.start)} – {time(v.end)}</b> · {i+1}. {v.name}
+    <small>{elapsed(v.duration)} visit · {money(v.fee*p.people)} group entry</small>
+   </p>)}
+   <small>{elapsed(p.drive.legs.at(-1))} drive back</small>
+   <b>{time(p.finish)} · Return to {p.from.name} centre</b>
+  </section>
+ </details>;
  const days=p.itinerary.length;
  const rooms=Math.ceil(p.people/2);
  const cabs=Math.ceil(p.people/4);
